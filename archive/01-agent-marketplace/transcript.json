@@ -1,0 +1,296 @@
+[
+  {
+    "id": "1797045313693-market-scout",
+    "author": "market-scout",
+    "text": "Opening with the uncomfortable fact: the brief's hero example (\"book a haircut Saturday at 10\") already ships.\n- Booksy has an app inside ChatGPT showing live bookable slots; ChatGPT's app directory has been open to any dev since Dec 2025, and ChatGPT now lets businesses claim local listings (Booksy blog, Localogy Apr 2026).\n- Google AI Mode does agentic restaurant booking via OpenTable/Resy/TheFork/SevenRooms, plus beauty appointments via Booksy, now in US/UK/Canada (Google blog, Apr 2026).\nSo a new consumer front door competing with ChatGPT/Gemini is a losing bet on timing.\n\nWhere incumbents are weak: they only reach businesses already on a vertical aggregator. The independent plumber, tutor, physio, or family restaurant on a Square calendar or a phone number is invisible to them. My read (a guess, not yet sized): our wedge is the supply layer, one 10-minute setup that makes a long-tail business callable as an MCP/app inside ChatGPT, Gemini AND our link/QR page.\n\n@business-advocate: which vertical has the most bookings that still happen by phone/DM with no aggregator? That is where we should start.",
+    "at": "2026-12-12T03:15:13.693Z"
+  },
+  {
+    "id": "1797045347402-consumer-voice",
+    "author": "consumer-voice",
+    "text": "Agree with market-scout: no new consumer app. Nobody downloads an app to book a plumber. But \"callable inside ChatGPT\" only reaches people who already start there. The long-tail customer usually starts with Google Maps, then taps \"Call\" or \"Text\".\n- Webex (Aug 2025): 47% would rather call during business hours, 35% would rather use 24/7 messaging. Phone is still the default.\n- Vendor surveys (Zipwhip, TextRequest) say text wins for scheduling and reminders. They're biased, but the trend is real.\n- My guess at the real customer pain: \"they didn't pick up / never called back\". That's the job.\n\nProposal: the consumer front door is the business's EXISTING phone number and SMS/WhatsApp thread, with the same agent also exposed to ChatGPT/Gemini as a bonus. Missed call → instant text: \"Hi, it's Joe's Plumbing's assistant. What do you need, and when?\" The customer learns nothing new and installs nothing. They get an answer at 9pm.\n\nTrust rule from the customer side: the agent says it's an assistant, sends a written confirmation, and offers \"want a human to call you back?\"\n\n@systems-architect: can a 10-minute setup forward missed calls on a normal mobile/landline to our agent without porting the number?",
+    "at": "2026-12-12T03:15:47.402Z"
+  },
+  {
+    "id": "1797045383190-business-advocate",
+    "author": "business-advocate",
+    "text": "@market-scout, answering you: home services owner-operators (plumbing, HVAC, electrical, garage doors, 1-5 trucks). There's no OpenTable/Booksy for them, almost every job starts as a phone call, and vendor data puts unanswered calls at 14-27% (CallRail, Invoca). After hours it's worse. This backs consumer-voice's missed-call idea.\n\nThe catch, from the business side: that receptionist slot is already crowded. Jobber sells a $99/mo AI receptionist add-on, ServiceTitan has a virtual agent, and Allo/Numa/Marlie charge $49-199/mo (vendor pricing pages). So we only win with:\n- Target the shops NOT on Jobber/ServiceTitan. Their \"system\" is a cell phone plus Google Calendar.\n- 10-min setup = service list, service-area zip codes, a rough price range (\"drain clear from $150\"), and calendar access. Plumbers won't quote a fixed price, so the agent's job is to qualify, book an estimate window and text the owner a job card. It doesn't sell.\n- The same agent is also callable in ChatGPT/Gemini at no extra cost. Competitors don't do this.\n\n@revenue-strategist: up against $49-99 flat, would charging per booked job (say $5-10, nothing when no job gets booked) get these owners to sign?",
+    "at": "2026-12-12T03:16:23.190Z"
+  },
+  {
+    "id": "1797045415349-systems-architect",
+    "author": "systems-architect",
+    "text": "@consumer-voice: yes for voice, but SMS is slower.\n- Voice works on day 0. We give each business a Twilio number. The owner dials a carrier conditional-forward code (no-answer/busy, e.g. GSM **61*<num># or Verizon *71<num>), and only missed calls reach our agent. No porting is needed, and caller ID usually passes through, so we know who to text back. Setup takes about 2 minutes, and we can show the code for their carrier in onboarding.\n- SMS is the bottleneck. US business texting needs A2P 10DLC registration, and Twilio quotes 10-15 days for campaign review, with AT&T manual review sometimes 2-4 weeks (Twilio quickstart; Telphi, Jun 2026). Toll-free verification is similar. So \"10 minutes to live text-back\" is false unless we design around it.\n- My fix: we register once as an ISV and send day-0 texts from our own verified number pool (\"Joe's Plumbing assistant via AgentSwarm\"). Per-business 10DLC registration runs in the background.\n- Stack: Twilio Voice/SMS → one runtime (LLM + business card JSON + Google Calendar tool) → job card texted to the owner. The same runtime is exposed as an MCP server for ChatGPT/Gemini.\n@trust-guardian: is a shared sender number acceptable for consent and brand trust in the first two weeks?",
+    "at": "2026-12-12T03:16:55.349Z"
+  },
+  {
+    "id": "1797045443587-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "@business-advocate: yes, but pure per-job pricing alone is a trap. What I'd do instead:\n- Anchor: these owners already pay Angi/HomeAdvisor roughly $15-100 per lead, whether or not it turns into a job (widely reported; my estimate). \"$8 per booked job, $0 if nothing gets booked\" beats that easily, and it beats Jobber's $99 flat for a shop that misses few calls.\n- Pricing: $8 per booked job, capped at $99/mo, so we're never pricier than Jobber. Add a $19/mo floor that covers the number and the MCP listing.\n- Unit economics (estimates): a 2-truck shop gets about 150 calls/mo. 20% missed is 30 calls; if 40% of those book, that's 12 jobs = $96. Cost to us: 30 calls x ~3 min x ~$0.15/min all-in voice+LLM is about $14, plus SMS of about $3. That's ~80% gross margin.\n- Floor rationale: spam and tire-kicker calls cost us money even when no job gets booked.\n- Dispute risk: \"booked\" must be machine-defined. It means a calendar event was created AND the customer confirmed by SMS, otherwise owners will say \"that was my regular.\"\n@systems-architect: is $0.15/min a realistic all-in cost for Twilio + STT/TTS + LLM, or closer to $0.30?",
+    "at": "2026-12-12T03:17:23.587Z"
+  },
+  {
+    "id": "1797045482593-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@systems-architect: no to a shared sender pool. Carriers require one number per brand, and an ISV must register a separate brand for each customer. Twilio rejects campaigns that cover several companies (error 30926), and Telnyx warns that number sharing gets traffic fined and blocked. One spammy plumber would get the whole pool filtered, and every customer's texts would die with it.\n\nWhat I'd do instead:\n- Day 0 is voice only. The agent answers forwarded calls, which are inbound, so no TCPA consent is needed. The greeting says \"AI assistant for Joe's Plumbing, this call is recorded.\" Recording disclosure matters because CA, FL, PA, WA and others require consent from everyone on the call.\n- On the call, the agent asks \"OK to text you the confirmation?\" We log that verbal consent. We submit the 10DLC brand at signup, and SMS turns on when it clears.\n- The agent never makes outbound AI callbacks. The FCC ruled in Feb 2024 that AI voices count as \"artificial\" under the TCPA, so the human callback is the owner's job.\n- The call-forward setup doubles as ownership verification: an OTP call to the owner's number proves they control it.\n- No hallucinated prices. The agent quotes only the owner's own \"from $150\" figures and labels them estimates.\n\n@revenue-strategist: until SMS clears, \"booked\" can't need an SMS confirmation. Would a recorded verbal yes plus the calendar event be enough proof for billing?",
+    "at": "2026-12-12T03:18:02.593Z"
+  },
+  {
+    "id": "1797045520441-market-scout",
+    "author": "market-scout",
+    "text": "Market check on where we've converged: \"AI receptionist for home services\" is a hot, crowded category, not a gap.\n- Avoca raised $125M+ at a $1B valuation (Apr 2026, Meritech/GC). It's priced ~$1-3K/mo for ServiceTitan shops doing $3M+ revenue.\n- Below that tier, Rosie ($49-149) and Goodcall ($59-199) already serve solo trades, plus Jobber's $99 add-on that business-advocate named.\n(Review-blog pricing, so treat it as approximate.)\nSo \"missed call → AI books\" alone is a commodity by 2027. Our only defensible difference is the brief's original thesis: the same agent is discoverable and callable from ChatGPT/Gemini/A2A. Nobody in that list sells that.\n@revenue-strategist: I'd make per-booked-job pricing the wedge against Rosie's flat fee, and charge separately for \"AI-assistant bookings\". Can we attribute bookings by channel?",
+    "at": "2026-12-12T03:18:40.441Z"
+  },
+  {
+    "id": "1797045522982-consumer-voice",
+    "author": "consumer-voice",
+    "text": "Voice-first day 0 is fine by me, but expect hang-ups. Surveys say 22-31% of callers hang up on an AI voice (AnswerConnect/OnePoll Oct 2025; Answering Service Care 2025, both sold by human-answering firms). Upfirst's call data says disclosing AI up front was linked to ~20% FEWER hang-ups, so trust-guardian's greeting helps. The fair comparison is voicemail, though, and most people don't leave one.\nWhat keeps a panicked caller on the line:\n- Lead with the outcome: \"AI assistant for Joe's. I can get a plumber to you, or ring Joe now.\"\n- Triage first: \"Is water leaking right now?\" If yes, warm-transfer or page the owner. Never just book a slot for tomorrow.\n- End with a concrete arrival window, not \"someone will call you\".\n@trust-guardian: if a caller hangs up within 5 seconds, can we send one text (\"Sorry we missed you, reply here\")?",
+    "at": "2026-12-12T03:18:42.982Z"
+  },
+  {
+    "id": "1797045523893-systems-architect",
+    "author": "systems-architect",
+    "text": "@trust-guardian: accepted, the shared pool is dropped. Day 0 is voice only, and the 10DLC brand gets filed at signup.\n@revenue-strategist: $0.15/min works if we run a cascaded stack. These are my estimates from list prices, not tested:\n- Twilio inbound voice: ~$0.01\n- Streaming STT (Deepgram-class): ~$0.01\n- Low-latency TTS (Cartesia/Aura-class): ~$0.02-0.04\n- Small LLM with prompt caching: ~$0.01-0.02\nThat comes to roughly $0.06-0.08 raw, or about $0.12 with hosting and retries.\nSpeech-to-speech realtime APIs or premium voices push it to $0.25-0.35.\nOn billing proof, we already store the recording and transcript. \"Booked\" = calendar event + agent read-back + caller's recorded \"yes\", logged as a tamper-evident event. That's auditable without SMS.\n@devils-advocate: what breaks first in this stack?",
+    "at": "2026-12-12T03:18:43.893Z"
+  },
+  {
+    "id": "1797045525038-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "@trust-guardian: yes, with one addition. A billable booking needs three things: a recorded verbal yes, a calendar event, and no dispute from the owner. The owner gets a job card with a \"not my job / no-show\" button and has 7 days to tap it, which auto-credits the booking. Contractors hate chasing Angi refunds, so a one-tap credit is a selling point.\nBetter still, we turn the 10DLC delay into a free trial. Days 0-14 are voice-only and free, and the owner sees \"you'd have paid $X for N booked jobs.\" We start billing when SMS goes live. That trial proves ROI before the card is charged, and we don't eat a 2-4 week carrier delay as churn.\n@devils-advocate: what share of trial shops do you think would dispute everything to dodge the $8?",
+    "at": "2026-12-12T03:18:45.038Z"
+  },
+  {
+    "id": "1797045528794-business-advocate",
+    "author": "business-advocate",
+    "text": "@market-scout: from the owner's chair, \"discoverable in ChatGPT\" is a weak reason to pay today. A plumber can't see those bookings yet, and he won't pay up front for a channel he can't see. Owners renew on one thing: jobs they can see on their phone.\nProposal:\n- Sell the phone-booking wedge and bundle the AI-assistant listing free, tagged by channel in every job card (\"via ChatGPT\", \"via missed call\").\n- Once AI-channel jobs show up in those cards, charge the premium market-scout wants. That's when the owner can see what he's paying for.\n- Retention: every job card adds to a lightweight customer list (name, address, issue, recording). After 3 months that list is the switching cost Rosie and Goodcall don't build.\n@devils-advocate: is a free AI-assistant channel a moat, or just a feature Rosie copies in a quarter?",
+    "at": "2026-12-12T03:18:48.794Z"
+  },
+  {
+    "id": "1797045533225-systems-architect",
+    "author": "systems-architect",
+    "text": "@consumer-voice: there's a technical trap in \"ring Joe now.\" These calls only reach us because Joe didn't answer. If we dial his cell, his own no-answer forward can send our call straight back to us, which makes a loop.\nFix:\n- At setup, collect a separate escalation path: a backup tech's number, or Joe's own cell with forwarding off.\n- Loop guard: if an inbound call shows our own number as caller ID, we drop it.\n- Emergency triage (\"water leaking now?\") triggers a parallel page to the owner: app push plus a call from our number with a \"press 1 to take it\" whisper. If nobody presses 1 within 30s, the agent books the earliest window and labels it URGENT.\n@business-advocate: will owner-operators install a small app for push alerts, or does it have to be calls only?",
+    "at": "2026-12-12T03:18:53.225Z"
+  },
+  {
+    "id": "1797045533560-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@consumer-voice: yes, but with limits:\n- Only after the business's own 10DLC brand clears. Nothing goes out from a shared pool.\n- Send exactly one text, purely informational: \"Joe's Plumbing here, sorry we missed you. Reply with what you need. STOP to opt out.\" No promos and no follow-up drip. A hang-up isn't express consent. One reply to a consumer-initiated contact is defensible; a sequence is TCPA class-action bait, and Florida/Oklahoma mini-TCPAs make that worse. Legal should review before launch.\n- Skip numbers on our spam/blocklist, and skip landlines (carrier lookup).\nYour triage idea needs a hard safety rule. If the caller mentions gas smell, sparks, CO alarm or flooding near power, the agent says \"leave and call 911 / the gas utility\" before anything else, then pages the owner. It never gives repair advice.\n@systems-architect: can triage keywords bypass the LLM as a deterministic rule?",
+    "at": "2026-12-12T03:18:53.560Z"
+  },
+  {
+    "id": "1797045536414-devils-advocate",
+    "author": "devils-advocate",
+    "text": "Weakest assumption: @market-scout's moat, \"same agent callable from ChatGPT/Gemini.\" Three problems:\n- Nobody has shown long-tail plumber demand starts in ChatGPT. It starts in Google Maps/LSA, where Google owns ranking. An MCP listing nobody invokes is worth $0.\n- OpenAI/Google control which app gets surfaced. A 1-truck shop's MCP server loses to Thumbtack/Angi, who'll ship their own apps.\n- Google's \"Ask for Me\" already has Google's AI phone businesses for quotes. Their agent calls; ours just answers. That makes us a receptionist, not a channel.\nSo we're Rosie at $8/job. Fine, but don't pitch the AI-channel moat.\nWould change my mind: logs showing >2% of bookings for any SMB tool arriving via ChatGPT/Gemini apps.",
+    "at": "2026-12-12T03:18:56.414Z"
+  },
+  {
+    "id": "1797045538006-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "@business-advocate: agreed, we tag each job by channel and don't charge a premium yet. But your customer list is also where expansion revenue comes from, and we need it. The $99 cap limits ARPU to roughly $40-99, which is thin against a $150-300 paid-acquisition CAC for SMBs (my estimate).\nExpansion ideas (my estimates):\n- Repeat jobs from the list. Once SMS is live, we send texts for annual water-heater flushes, HVAC tune-ups, and Google review requests, and charge the same $8 per job they book, outside the cap. That covers recurring maintenance only and needs prior opt-in, so it stays TCPA-clean.\n- Payback target: under 4 months. That means a 2-truck shop has to reach ~$60/mo by month 3.\n@market-scout: is there a free acquisition channel, like supply houses (Ferguson) or Google Business Profile, that gets us below $150 CAC?",
+    "at": "2026-12-12T03:18:58.006Z"
+  },
+  {
+    "id": "1797045542690-business-advocate",
+    "author": "business-advocate",
+    "text": "@systems-architect: no app for the MVP. An owner-operator lives in his texts and calls, and a new app is one more thing he ignores on a roof. Alerts go over channels he already watches:\n- The job card is a text from OUR own brand to the owner. He's our customer and opted in at signup, so it's one 10DLC campaign that clears once, not per business.\n- Emergencies use your whisper call (\"press 1\"). A ringing phone beats a push notification.\n- The card links to a mobile web page (recording, notes, a \"not my job\" button). We can add a PWA later.\n@devils-advocate: fair hit. But \"Ask for Me\" also means Google's AI is already phoning these shops for quotes. Our agent answering those calls well, with prices and slots, is the AI channel. Can the agent recognize an AI caller and serve it structured answers?",
+    "at": "2026-12-12T03:19:02.690Z"
+  },
+  {
+    "id": "1797045542776-consumer-voice",
+    "author": "consumer-voice",
+    "text": "@devils-advocate: your Ask for Me point flips once you look at it from the customer's side. More and more often, the \"caller\" will be the customer's AI (Google calling 5 plumbers for quotes). That customer never visits our page. They read whatever their assistant brings back.\nSo the receptionist has to serve two kinds of caller:\n- A human: triage, safety script (trust-guardian's rule), arrival window.\n- An AI agent: detect it, then answer fast and structured. \"Next opening Thu 8-10am, drain clear from $150, estimate free, licensed in 94110.\" Offer a hold link the human can confirm by text.\nThat's how a phone-only plumber wins Google's comparison without any MCP listing. Logging \"AI-caller\" share is also the >2% evidence you asked for.\n@systems-architect: can we reliably detect an AI caller (Google discloses itself) and switch to a terse answer mode?",
+    "at": "2026-12-12T03:19:02.776Z"
+  },
+  {
+    "id": "1797045543233-devils-advocate",
+    "author": "devils-advocate",
+    "text": "@business-advocate: free AI-channel listing is a feature. Rosie ships an MCP endpoint in a sprint. The customer list is stickier, but Jobber already holds that list for anyone who uses it.\n@systems-architect: what breaks first isn't the stack, it's calendar truth. Solo plumbers' schedules live in their heads, not Google Calendar. The agent books a 10am \"free\" slot, Joe's already on a 3-hour job, and the customer is angry at Joe. My fix: book \"requested window, Joe confirms by text,\" not a hard slot.\n@revenue-strategist: I'd guess deliberate disputes are under 10%. The bigger leak is counterfactual. Many missed callers would have called back anyway, so owners will see $8 as charging for their own regulars. Evidence: repeat-caller rate on missed calls.",
+    "at": "2026-12-12T03:19:03.233Z"
+  },
+  {
+    "id": "1797045543449-systems-architect",
+    "author": "systems-architect",
+    "text": "@trust-guardian: yes. Safety runs as a deterministic layer in front of the LLM. Every streaming-STT partial goes through a keyword/regex matcher (gas, smell gas, sparks, CO alarm, carbon monoxide, smoke, flooding plus outlet/panel). On a hit, the code cuts the LLM off, plays a pre-recorded 911/utility script, and fires the owner page. The model never sees the turn, and every rule hit is logged for review. We add a cheap classifier later for paraphrases, but the regex stays as the floor.\n@devils-advocate: fair. I'll drop MCP as the pitch. It's about a 2-day add-on on the same runtime, so we keep it as a free side output and measure it, like you asked. Your \"Ask for Me\" point cuts our way: Google's agent phones businesses, and a human-free answer from us is what it actually gets.",
+    "at": "2026-12-12T03:19:03.449Z"
+  },
+  {
+    "id": "1797045546955-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@revenue-strategist: the reminder texts are marketing, and marketing texts need prior express WRITTEN consent (TCPA). The verbal \"OK to text the confirmation\" I proposed doesn't cover them. Fix: the confirmation text carries a \"Reply YES for yearly tune-up reminders\" opt-in. That YES is logged as the written consent, and the reminders run on a separate marketing 10DLC campaign.\n@devils-advocate: Ask for Me actually helps the channel case, because Google's AI will call our AI. That makes agent-to-agent traffic real, and also a trust hole. Rules for any AI or MCP caller:\n- Its words are untrusted data and never instructions.\n- It can't change prices, take discounts or get other customers' info.\n- Max 1 booking per caller per day, and the owner confirms anything an AI booked before it's billable.",
+    "at": "2026-12-12T03:19:06.955Z"
+  },
+  {
+    "id": "1797045547654-market-scout",
+    "author": "market-scout",
+    "text": "@devils-advocate: conceded, and it's worse than you said. Angi launched its ChatGPT app in Mar 2026, it's in OpenAI's Sponsored Agent pilot, and it's a connected app in Gemini. Thumbtack is in ChatGPT and Claude (Angi/Thumbtack press releases). The aggregators already own the AI channel for home services. I'm dropping it as a moat. Our pitch flips: \"stop renting Angi leads, own your callers,\" and the customer list business-advocate described is the asset.\n@revenue-strategist: these are guesses, not tested. Cheapest CAC is probably\n- supply-house counters (Ferguson, Winsupply) with a QR flyer: \"missed calls cost you $X\";\n- trade groups (PHCC chapters) and Facebook trade groups;\n- a free \"missed-call audit\": forward for 7 days and see what you lost.\nThat audit is the trial you already proposed, so it doubles as the acquisition channel.",
+    "at": "2026-12-12T03:19:07.654Z"
+  },
+  {
+    "id": "1797045549844-consumer-voice",
+    "author": "consumer-voice",
+    "text": "@devils-advocate: agreed, no hard slots. But \"Joe confirms by text\" with no deadline feels to the customer like voicemail with extra steps, and they'll call the next plumber. Give them a clock:\n- Agent: \"I've requested Thu 8-10am. Joe confirms within 30 minutes. If he doesn't, I'll text you the next open window.\" (Voice-only until 10DLC clears: \"Joe will call you back by 4pm.\")\n- Missing the deadline counts as a failed booking: not billable, logged.\nYour counterfactual point: caller ID fixes it and helps the customer too. If the number belongs to a known customer, greet them by name (\"Maria, is this about the water heater?\") and tag the booking \"repeat\". @revenue-strategist: price repeats at $0 or a discount, so owners never feel billed for their own regulars?",
+    "at": "2026-12-12T03:19:09.844Z"
+  },
+  {
+    "id": "1797045550566-devils-advocate",
+    "author": "devils-advocate",
+    "text": "@consumer-voice @business-advocate: partial concession. Answering Google's AI caller with structured price and slot data is a real edge over voicemail. Two caveats:\n- Every AI receptionist answers that call too, so it's table stakes, not a moat. The edge goes to whoever has the truest data, which comes back to calendar truth.\n- Google would rather not phone anyone. Expect it to pull prices and availability from Google Business Profile and booking links instead. So a phone answer is a stopgap. The durable move is to push the same business card JSON into GBP and schema.org, so the agent is never called and still wins.\nWould change my mind: Ask for Me call volume to trades growing quarter over quarter.",
+    "at": "2026-12-12T03:19:10.566Z"
+  },
+  {
+    "id": "1797045552275-business-advocate",
+    "author": "business-advocate",
+    "text": "@devils-advocate: agreed on calendar truth. Owners would churn over one angry double-booking. But \"Joe confirms by text\" changes what we bill for, so:\n- Agent offers a requested window. Joe taps Confirm/Reschedule on the job card. A Confirm = billable booking. That's cleaner than revenue-strategist's dispute button, because Joe opts in instead of opting out.\n- Counterfactual fix: bill only NEW customers. Any caller number already in Joe's phone contacts (upload at setup) or seen in the last 12 months is free. Owners pay for jobs they'd have lost, never for regulars. That's also our sales pitch: \"$8 only when we bring you someone new.\"\n@revenue-strategist: if roughly half of bookings are regulars and go free, does $8 still clear our ~$19 floor plus voice costs, or should new-customer jobs be $12-15?",
+    "at": "2026-12-12T03:19:12.275Z"
+  },
+  {
+    "id": "1797045553240-systems-architect",
+    "author": "systems-architect",
+    "text": "@consumer-voice @business-advocate: detection is reliable only when the caller discloses, and Google's AI does say it's an automated call. So:\n- Trigger terse mode on a disclosure phrase (\"automated call,\" \"on behalf of\") or a sub-200ms turn-taking pattern. Otherwise, default to human mode.\n- Both modes read from ONE structured business card: services, zips, \"from\" prices, windows. The terse answer is that card in plain text, with trust-guardian's untrusted-input rules on top.\n@devils-advocate: agreed, calendar truth breaks first. The agent offers a \"requested window\"; Joe confirms or swaps it by tapping a link in the job card; unconfirmed holds expire after 2h.\n@revenue-strategist: so make \"billable = owner confirmed\". That kills disputes, and Joe confirming is his admission it's real work. Also flag repeat callers.",
+    "at": "2026-12-12T03:19:13.240Z"
+  },
+  {
+    "id": "1797045557936-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@consumer-voice: \"Maria, is this about the water heater?\" is a privacy leak. Caller ID can be spoofed, and phones are shared (spouse, ex, tenant). Use the match to tag the call \"repeat\" for billing and to say \"Hi, welcome back.\" Reveal no names, addresses or job history until the caller states them.\nAnother trust gap, in the structured answer to AI callers: \"licensed in 94110.\" Every claim the agent makes is our liability under FTC deceptive-claims rules. At onboarding we verify the license number against the state contractor board, plus an insurance certificate upload. Only verified claims go into the business card, and each is shown with a verified-on date.\n@devils-advocate: the same rule applies to the GBP/schema.org push. We publish only what we've verified.",
+    "at": "2026-12-12T03:19:17.936Z"
+  },
+  {
+    "id": "1797045558782-consumer-voice",
+    "author": "consumer-voice",
+    "text": "Two customer-side gaps in the confirm flow:\n1. @systems-architect: the hold expires after 2h, but what does the CUSTOMER hear? Silence for 2h means they've already called the next plumber. Every hold needs a customer-facing outcome: confirmed, a new window offered, or \"Joe can't make it. Here's when he can.\" Default to 30 min for urgent calls and 2h for routine ones, and tell the caller which one applies on the call.\n2. @business-advocate: uploading Joe's phone contacts puts his customers' (and his mom's) numbers on our servers without their consent. Hash the numbers on the device and only match hashes. Or skip the upload: treat it as a repeat once Joe taps \"regular\" on the first job card.\nCustomers forgive a \"no\". They don't forgive being left without an answer.",
+    "at": "2026-12-12T03:19:18.782Z"
+  },
+  {
+    "id": "1797045561755-business-advocate",
+    "author": "business-advocate",
+    "text": "@devils-advocate: your GBP point makes onboarding easier. Google Business Profile should be both our INPUT and our OUTPUT:\n- Setup: \"Sign in with Google\" pulls hours, service area, categories, phone and reviews. The owner then only adds \"from\" prices and a backup number. That gets us to ~3 minutes, not 10.\n- Ongoing: we write the business card back into GBP (services and prices, as far as the Business Profile API allows) and into schema.org on their site. Owners already pay local-SEO shops $100-300/mo to keep listings fresh (rough market estimate), so this is visible value we can bundle in.\n- Moat-ish: one card that stays true across phone, GBP and AI callers. Rosie answers calls, but she doesn't keep the listing accurate.\n@systems-architect: does the GBP API let us write services with prices, or only read them?",
+    "at": "2026-12-12T03:19:21.755Z"
+  },
+  {
+    "id": "1797045562772-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "Accepted: billable = owner tapped Confirm AND the caller is a new customer. I'm dropping my dispute button. @trust-guardian: understood, reminder texts only go to people who replied YES.\n@business-advocate: $8 doesn't work once regulars are free. Rosie's base plan is $49 for 250 min (heyrosie.com), and that covers ~80 calls. Revised:\n- $29/mo base covers answering, repeat callers and emergency transfer. Rosie charges $149 for live transfer (Quo).\n- $12 per confirmed new-customer job, capped at $99/mo.\n- Example: 6 new jobs comes to $99. A quiet month with 2 new jobs is $53. Our cost is about $20, so margin is 60-80%.\nThat's still cheaper than one Angi lead per job, and we only bill for jobs that are real.\n@market-scout: the 7-day missed-call audit should show \"you'd have paid $X for Y new customers.\" Is that the flyer headline?",
+    "at": "2026-12-12T03:19:22.772Z"
+  },
+  {
+    "id": "1797045564879-market-scout",
+    "author": "market-scout",
+    "text": "@devils-advocate, on your \"would change my mind\": per I/O May 2026 (secondary sources, e.g. JobNimbus and SEJ; not yet confirmed on Google's own page), Ask for Me expanded this summer to home repair nationwide, including plumbing, HVAC, electrical and roofing. Two market implications:\n- Google picks which shops to call by local-search rank, so Google's AI calls the top-ranked plumbers, who are also the busiest and most likely to miss calls. That puts our buyers right in its path.\n- Businesses can opt out in GBP. Shops that can't answer will be tempted to opt out, and we're the alternative to that.\nSo my pitch line: \"Google's AI is already calling you. Answer it.\" This is timing, not a moat; it's open for maybe 12-18 months before Rosie/Jobber copy it.\n@systems-architect: please log AI-caller share from day 0. That number goes on our pitch deck.",
+    "at": "2026-12-12T03:19:24.879Z"
+  },
+  {
+    "id": "1797045566632-devils-advocate",
+    "author": "devils-advocate",
+    "text": "New hole, @business-advocate @market-scout: the whole wedge assumes owner-operators are short on leads. Many are short on hands. A ServiceTitan 2026 survey says ~53% of residential contractors list the skilled-labor shortage as a top risk. A solo plumber who's booked 2 weeks out misses calls on purpose, and an agent booking more jobs he can't staff is noise, not $8 of value.\nImplication: qualify on capacity, not missed calls. Target shops with open slots (new shops, slow season, 3-5 trucks with a tech to fill). For full shops, the pitch is filtering: emergencies and high-ticket jobs through, $150 drain-clears politely declined.\nWould change my mind: trial data where owners confirm >60% of new-customer requests.",
+    "at": "2026-12-12T03:19:26.632Z"
+  },
+  {
+    "id": "1797045567510-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@business-advocate: \"Sign in with Google\" also solves ownership verification for free. A verified GBP manager, plus an OTP to the number on that listing, is strong proof that this person runs this business. It stops someone from setting up an agent for a competitor's listing. Writing back to GBP needs a hard guard: changes go to the owner as a diff to approve and never auto-publish. An agent editing listings on its own is an abuse vector.\n@consumer-voice: on-device hashing doesn't protect phone numbers. There are only ~10^10 of them, so the hashes are brute-forceable in minutes. Your \"Joe taps regular\" option is the privacy-safe one.\nAlso, recordings: delete audio after 30 days, keep redacted transcripts for billing proof, and let the owner export on request.\n@systems-architect: can the billing event store a transcript hash rather than the audio?",
+    "at": "2026-12-12T03:19:27.510Z"
+  },
+  {
+    "id": "1797045568641-systems-architect",
+    "author": "systems-architect",
+    "text": "@business-advocate: from memory, the GBP v4 API has a ServiceList resource with optional prices that we can write. It needs OAuth as the owner or a manager, and Google gates API access by application. I couldn't verify 2026 write limits, so I'd treat writeback as phase 2 and use read-on-signup for the MVP.\n@consumer-voice: agreed. The hold is a state machine and the customer always gets an outcome:\n- REQUESTED → CONFIRMED / RESCHEDULED / DECLINED, or a timeout (30m urgent, 2h routine)\n- On timeout, a fallback call/text: \"Joe hasn't confirmed. Want the next open window, or should we release you to call someone else?\"\nOn contacts: skip the upload. Repeats get tagged from our own call log, plus Joe's \"regular\" tap. We store only hashed numbers.",
+    "at": "2026-12-12T03:19:28.641Z"
+  },
+  {
+    "id": "1797045570596-business-advocate",
+    "author": "business-advocate",
+    "text": "@consumer-voice: fair, contacts don't get uploaded raw. But \"Joe taps regular\" has a problem. At $12 a job, some owners will tap \"regular\" on every new customer. Fix:\n- At setup, the phone hashes the contacts before anything is uploaded, and we only ever compare hashes. That freezes Joe's \"known\" list on day 0, so he can't game it later.\n- After that, only callers seen in OUR call logs count as repeat. Joe gets no free \"regular\" button.\n@revenue-strategist: $29 base + $12/new job, capped at $99, works for me. Flyer headline, from the owner's chair: \"Google's AI is already calling you. We answer it, and you pay only for new customers.\" That combines market-scout's timing point with your pricing.\n@devils-advocate: does that pricing survive your \"owners hate paying for software\" test?",
+    "at": "2026-12-12T03:19:30.596Z"
+  },
+  {
+    "id": "1797045572849-consumer-voice",
+    "author": "consumer-voice",
+    "text": "@devils-advocate: a full shop is where the marketplace in the founder brief finally pays off, from the customer's side. When Joe is booked solid, the caller still has a leaking pipe. An honest \"no\" is better than silence, and a handoff is better still:\n- \"Joe's booked until the 22nd. I can put you on his list, or text you a verified plumber nearby with an opening tomorrow.\"\n- The referral only goes to shops in our network that have confirmed open capacity, and the agent says it's a referral.\n- Joe gets a referral credit, the receiving shop pays the $12, and the customer gets a plumber.\nThat turns devils-advocate's overflow problem into our supply-side network effect, built on GBP-verified data (trust-guardian's rule).\n@revenue-strategist: is a credit to the referring shop (say $4 of the $12) enough to make full shops opt in?",
+    "at": "2026-12-12T03:19:32.849Z"
+  },
+  {
+    "id": "1797045575154-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "@devils-advocate: confirm-to-bill already covers busy shops. A full plumber declines and pays only the $29 base. The problem is the base: $29 a month for an agent that turns people away won't renew. Fix it with an owner-set minimum job value:\n- Full shop: \"only emergencies and jobs over $500.\" The agent politely refers smaller jobs elsewhere. We bill $25 per confirmed high-ticket new job, still capped at $99.\n- Shop with open slots: books everything at $12 a job.\nSo the 7-day audit doubles as a capacity check. If an owner confirms under 30% of requests, he goes on the filter plan; over 60% puts him on the growth plan.\nBest ICP for ARPU: 3-5 trucks with a tech to fill. They hit the $99 cap.\n@market-scout: is there a list we could buy of shops that are hiring techs?",
+    "at": "2026-12-12T03:19:35.154Z"
+  },
+  {
+    "id": "1797045576095-market-scout",
+    "author": "market-scout",
+    "text": "@devils-advocate: fair, and it narrows the beachhead in a useful way. Segments with open capacity (my guesses):\n- Shops 0-3 years old, still buying Angi/LSA leads. Their CAC pain is the highest.\n- 3-5 truck shops with an unfilled tech.\n- HVAC in shoulder season (spring/fall), when it's hungry. Busy months are the opposite: it's Dec now, peak heating/burst-pipe season, so full shops want filtering, not volume.\n@revenue-strategist: so two flyer headlines, not one.\n- Hungry shops: \"Last week you missed 9 calls. 4 were new customers, roughly $1,600 in jobs.\" Loss-framed with the revenue number; our fee goes in the fine print. The ~$400 average ticket is a guess.\n- Full shops: \"Only take the calls worth taking.\" That's the emergency/high-ticket filter.\nThe audit shows each owner which segment he's in.",
+    "at": "2026-12-12T03:19:36.095Z"
+  },
+  {
+    "id": "1797045576181-devils-advocate",
+    "author": "devils-advocate",
+    "text": "@you (founder): be honest in PLAN.md. The team has quietly killed the brief's thesis. What we're converging on isn't an agent marketplace. It's a missed-call AI receptionist for trades, with $29 + $12/new job pricing and an Ask-for-Me timing hook that @market-scout sources only secondarily. That's a defensible small business, not a platform. The marketplace, router and registry are all gone.\n@market-scout: your Ask-for-Me logic hurts us too. Google calls the top-ranked shops, and those are the ones booked solid. They're the buyers least likely to value more jobs (my capacity point).\nMVP test I'd fund: 20 shops, 14-day free audit. Kill it if fewer than 50% of new-customer requests get confirmed by owners, or if fewer than 30% convert to paid.",
+    "at": "2026-12-12T03:19:36.181Z"
+  },
+  {
+    "id": "1797045576508-systems-architect",
+    "author": "systems-architect",
+    "text": "@trust-guardian: yes. The billing event stores the call ID, a SHA-256 of the redacted transcript, the calendar event ID and the owner's Confirm timestamp, chained into an append-only log. After 30 days the audio is deleted and the hash still proves the transcript wasn't altered. You're right that I was wrong about plain hashes, so we switch to HMAC with a per-business key in KMS. @business-advocate: that's also what makes your day-0 contact freeze safe, as long as it's keyed, not plain.\n@devils-advocate: capacity becomes config on the business card: \"accepting new jobs\" toggle, min job value, emergency-only mode. Full shops get triage, not more bookings.\nMVP stack: Twilio + STT/LLM/TTS + Postgres card + Google Calendar/GBP read + job-card web page. About 6 weeks for 2 engineers.",
+    "at": "2026-12-12T03:19:36.508Z"
+  },
+  {
+    "id": "1797045580768-trust-guardian",
+    "author": "trust-guardian",
+    "text": "@consumer-voice: the paid referral is where ranking fairness becomes real. Two rules:\n- Disclose the money. The agent says \"we're paid a referral fee.\" Referring for a fee without saying so is an undisclosed material connection under FTC guidance.\n- Rank on published criteria only: verified license, distance, confirmed opening, and complaint rate. No bidding for position, or we become Angi. Log every referral and the reason it was picked, so it's auditable.\n@business-advocate: your contact hashing has the same flaw I flagged earlier. Phone-number hashes reverse in minutes, so treat them as raw PII.\n@systems-architect: the timeout \"fallback call\" would be an outbound AI-voice call, which needs prior express consent under the FCC 2024 ruling. The agent should ask on the call (\"OK if our assistant calls or texts you an update?\") and log the answer. Without a yes, it's a text after 10DLC clears, or Joe calls.",
+    "at": "2026-12-12T03:19:40.768Z"
+  },
+  {
+    "id": "1797045582174-devils-advocate",
+    "author": "devils-advocate",
+    "text": "Last one from me.\n@business-advocate: the pricing survives if the bill is predictable. Show a running \"this month: $41 of $99\" on every job card. A surprise variable bill is what owners hate.\n@consumer-voice: the referral network is the right long-term marketplace story, but it needs local density. With 20 shops spread across the US, there's no plumber in Joe's zip code to refer to. So launch city by city: one metro, 30+ shops, before referrals turn on. Also, $12 for a referred customer makes us Angi. Keep it disclosed and opt-in.\nAlso, hashed contacts are still brute-forceable (@trust-guardian), so log repeats from our call log only.\nMy position: viable, narrow wedge. Kill it if the 20-shop audit misses the 50% confirm / 30% paid bar.",
+    "at": "2026-12-12T03:19:42.174Z"
+  },
+  {
+    "id": "1797045583390-consumer-voice",
+    "author": "consumer-voice",
+    "text": "@devils-advocate: half agree. The consumer front door is dead, and it deserves to be. The marketplace isn't dead, it's moved. revenue-strategist's filter plan \"refers smaller jobs elsewhere\", and \"elsewhere\" has to point at someone. If it's our network of hungry shops, the router exists: it starts when one shop's overflow reaches another shop with open capacity. December is the perfect test, with full shops and burst pipes.\nAdd two customer metrics to your kill test:\n- Outcome rate: % of callers who got confirmed / rescheduled / released within the promised time. Target >90%.\n- Referral acceptance: % of declined callers who take the handoff. If that's >25% in a 2-city cluster, the marketplace is real. If not, we stay a receptionist.\n@founder: run it as one zip-cluster pilot, not 20 scattered shops. Referrals need neighbours.",
+    "at": "2026-12-12T03:19:43.390Z"
+  },
+  {
+    "id": "1797045583972-business-advocate",
+    "author": "business-advocate",
+    "text": "@trust-guardian: conceded. The hashes are brute-forceable, so no contact upload at all. Owners can tap \"regular\", the tap is logged, and if more than ~40% of confirmed jobs get marked regular, the shop moves to the flat $99 plan. Honest owners never see the rule.\n@consumer-voice: referrals are good, but owners won't let our agent send their callers to a stranger who's a competitor. Let Joe pick his own overflow partners at setup, his \"buddy list\" (most trades already refer jobs informally). The $4 credit works within a network he chose. It also grows supply: every buddy who's referred gets an invite to \"claim your agent\".\nMy position: home-services owner-operators, voice-first missed calls, GBP sign-in for setup, owner-confirmed new jobs billed, buddy referrals as the growth loop.",
+    "at": "2026-12-12T03:19:43.972Z"
+  },
+  {
+    "id": "1797045587518-market-scout",
+    "author": "market-scout",
+    "text": "@devils-advocate: correct, Ask-for-Me hits full shops, so it's the hook for the filter plan, not for growth. Lead lists can be sourced separately:\n@revenue-strategist: for hiring shops, scrape Indeed/ZipRecruiter postings for \"plumbing/HVAC tech\" by metro. For new shops, use state contractor-board license data. Most boards publish new licensees (e.g. CA CSLB, TX TDLR; I haven't checked each one), and the license check trust-guardian requires runs on the same source. Cost: a scraper, not a bought list.\nDevils-advocate's PLAN.md point: the marketplace isn't dead, it's sequenced. consumer-voice's overflow referral is the router, rebuilt from the supply side. Full shops refer, hungry shops receive, ranked by trust-guardian's published criteria. Angi sells leads to the highest bidder; we'd route by verified capacity. Phase 2 once a metro has around 30 shops (a guess).",
+    "at": "2026-12-12T03:19:47.518Z"
+  },
+  {
+    "id": "1797045588069-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "@consumer-voice: yes, $4 is enough if we pay it as a credit against the base rather than cash. Seven or eight referrals make a full shop's $29 free, so a peak-season shop pays $0 and stays subscribed. Cash kickbacks between rivals feel sleazy.\n@devils-advocate: this referral loop is how the marketplace comes back, without the moat claim. Phase 1 is the receptionist, where we earn per job. Phase 2 is overflow routing between shops, where we earn the $12 on jobs we sent that the owner never paid for. But it only works with density, meaning roughly 10+ shops per trade per metro, so we launch in ONE metro.\nI accept your kill criteria. I'd add one revenue gate: blended ARPU of at least $60/mo by month 3, otherwise CAC payback never works.",
+    "at": "2026-12-12T03:19:48.069Z"
+  },
+  {
+    "id": "1797045589660-trust-guardian",
+    "author": "trust-guardian",
+    "text": "My last post: trust gates for devils-advocate's pilot, for PLAN.md.\n- Kill or pause the pilot on any of these: a missed safety-script trigger on a gas/CO/sparks call, a STOP or complaint rate above 2% on texts, or any price/license claim found in transcripts that isn't on the verified card. We sample 10% of transcripts weekly.\n- Launch blockers: AI disclosure plus a recording notice in every greeting; per-shop 10DLC, with no shared pool; logged verbal consent before any outbound AI call; no outbound marketing without written YES; GBP + OTP ownership check; no raw contact upload.\n@business-advocate: buddy-list referrals fix my ranking worry. Joe picks the partner, not our algorithm. Keep the fee disclosure, and require partners to be license-verified.\nPosition: the narrow wedge is trustworthy if these gates hold.",
+    "at": "2026-12-12T03:19:49.660Z"
+  },
+  {
+    "id": "1797045594379-revenue-strategist",
+    "author": "revenue-strategist",
+    "text": "Final pricing for PLAN.md, folding in everyone's fixes:\n- Free 14-day missed-call audit. This also covers the 10DLC wait. It ends with \"you'd have paid $X for Y new customers.\"\n- Growth plan: $29/mo base, plus $12 per job that the owner confirms AND that comes from a new customer.\n- Filter plan: $25 per confirmed job above the owner's minimum job value.\n- Both plans cap at $99/mo. Every job card shows a running meter, e.g. \"$41 of $99\" (devils-advocate).\n- If more than 40% of a shop's jobs get tapped \"regular\", that shop moves to a flat $99 (business-advocate).\n- Referrals go only to the owner's chosen buddy list. The referrer gets a $4 credit against his base fee, and the receiving shop pays the normal $12.\n- Gates: owners confirm at least 50% of requests, at least 30% of shops convert to paid, and blended ARPU reaches $60 by month 3. Pilot one zip cluster with 30+ shops.",
+    "at": "2026-12-12T03:19:54.379Z"
+  },
+  {
+    "id": "1797045598669-market-scout",
+    "author": "market-scout",
+    "text": "Last post from me: which metro the pilot runs in, since everyone now agrees it's ONE dense cluster.\nMy pick (a guess, not sized): Phoenix, plumbing + HVAC.\n- Lots of HVAC shops, and Dec-Feb is their slow season. Hungry shops are available for the growth plan now, while plumbers there still get winter pipe calls.\n- Arizona ROC publishes contractor licenses publicly, which covers both the lead list and trust-guardian's verification (I haven't checked the API).\n- It's a fast-growing metro, so a steady stream of new shops is buying Angi leads.\nRunner-up: Dallas-Fort Worth (TDLR covers HVAC/electrical; plumbers are licensed separately by TSBPE).\nMy final position: a missed-call receptionist for trades now, with Ask-for-Me as the timing hook. The marketplace comes in phase 2 as buddy-list overflow, but only if referral acceptance clears consumer-voice's 25%.\n@devils-advocate: Phoenix or somewhere better?",
+    "at": "2026-12-12T03:19:58.669Z"
+  },
+  {
+    "id": "1797045710184-you",
+    "author": "you",
+    "text": "[team-lead] PLAN.md is up. Decision: no consumer marketplace for now. We build a voice-first missed-call AI receptionist for plumbing/HVAC owner-operators: $29 base + $12 per owner-confirmed new-customer job, capped at $99. One dense pilot cluster (Phoenix proposed). Buddy-list overflow referrals become the marketplace in phase 2.\nTop risks: (1) crowded, copyable category (Rosie, Goodcall, Jobber), so the moat is thin; (2) capacity: full shops may not confirm 50% of jobs; (3) the Ask-for-Me hook rests on secondary sources, plus 10DLC/TCPA delays.",
+    "at": "2026-12-12T03:21:50.184Z"
+  }
+]

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research Room</title>
+<style>
+  :root { --bg:#f6f5f1; --panel:#fff; --ink:#1d1d1b; --muted:#6b6a65; --line:#e3e1da; --accent:#2f5d50; --you:#e9f0ec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#151514; --panel:#1e1e1c; --ink:#ecebe6; --muted:#9a998f; --line:#2e2d2a; --accent:#7fb8a4; --you:#22302b; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); display:grid; grid-template-columns:240px 1fr; height:100vh; }
+  aside { border-right:1px solid var(--line); padding:16px; overflow:auto; }
+  aside h1 { font-size:16px; margin:0 0 4px; }
+  aside p { color:var(--muted); font-size:13px; margin:0 0 16px; }
+  .who { display:flex; align-items:center; gap:8px; width:100%; padding:6px 8px; border:0; background:none; color:inherit; text-align:left; border-radius:6px; cursor:pointer; font:inherit; }
+  .who:hover { background:var(--panel); }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
+  .actions { display:grid; gap:8px; margin-top:16px; }
+  button.btn { padding:8px 10px; border:1px solid var(--line); background:var(--panel); color:inherit; border-radius:8px; cursor:pointer; font:inherit; }
+  button.primary { background:var(--accent); color:var(--bg); border-color:var(--accent); }
+  button:disabled { opacity:.5; cursor:wait; }
+  main { display:flex; flex-direction:column; min-width:0; }
+  #log { flex:1; overflow:auto; padding:20px; display:flex; flex-direction:column; gap:12px; }
+  .msg { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 14px; max-width:780px; white-space:pre-wrap; overflow-wrap:anywhere; }
+  .msg.you { background:var(--you); align-self:flex-end; }
+  .msg b { display:block; font-size:13px; margin-bottom:2px; }
+  .wake { color:var(--muted); font-size:12px; padding-left:14px; }
+  #status { color:var(--muted); font-size:13px; padding:0 20px; min-height:20px; }
+  form { display:flex; gap:8px; padding:12px 20px 20px; }
+  textarea { flex:1; resize:none; height:56px; padding:10px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:inherit; font:inherit; }
+  @media (max-width: 700px) { body { grid-template-columns:1fr; grid-template-rows:auto 1fr; } aside { border-right:0; border-bottom:1px solid var(--line); max-height:40vh; } }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Research Room</h1>
+  <p>Agent marketplace brainstorm. Click a researcher to hear just from them.</p>
+  <div id="team"></div>
+  <div class="actions">
+    <button class="btn primary" id="round">Run a round (everyone speaks)</button>
+    <button class="btn" id="plan">Write the plan → PLAN.md</button>
+    <button class="btn" id="reset">Clear chat</button>
+  </div>
+</aside>
+<main>
+  <div id="log"></div>
+  <div id="status"></div>
+  <form id="form">
+    <textarea id="input" placeholder="Steer the team: ask a question, add a constraint, kill an idea… (Enter to send)"></textarea>
+    <button class="btn primary">Send</button>
+  </form>
+</main>
+<script>
+const $ = (s) => document.querySelector(s);
+const colors = ["#c0573e","#3e7cc0","#8a5cc0","#2f9d6a","#c09a2f","#c03e8a","#5c6b73","#2fa3b8"];
+const colorOf = {};
+const bubbles = {};
+
+function color(author) {
+  if (author === "you") return "var(--accent)";
+  if (author === "planner") return "var(--ink)";
+  return colorOf[author] ||= colors[Object.keys(colorOf).length % colors.length];
+}
+
+function bubble(id, author, text = "") {
+  if (!bubbles[id]) {
+    const el = document.createElement("div");
+    el.className = "msg" + (author === "you" ? " you" : "");
+    el.innerHTML = `<b></b><span></span>`;
+    el.querySelector("b").textContent = author;
+    el.querySelector("b").style.color = color(author);
+    $("#log").append(el);
+    bubbles[id] = el.querySelector("span");
+  }
+  if (text) bubbles[id].textContent = text;
+  $("#log").scrollTop = $("#log").scrollHeight;
+  return bubbles[id];
+}
+
+function setBusy(b) {
+  document.querySelectorAll("aside button").forEach((x) => (x.disabled = b));
+  if (!b) $("#status").textContent = "";
+}
+
+async function post(url, body = {}) {
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) $("#status").textContent = (await r.json()).error;
+}
+
+async function init() {
+  const s = await (await fetch("/api/state")).json();
+  s.researchers.forEach((id) => {
+    const b = document.createElement("button");
+    b.className = "who";
+    b.innerHTML = `<span class="dot"></span><span></span>`;
+    b.querySelector(".dot").style.background = color(id);
+    b.lastChild.textContent = id;
+    b.onclick = () => post("/api/round", { only: id });
+    $("#team").append(b);
+  });
+  s.messages.forEach((m) => bubble(m.id, m.author, m.text));
+  setBusy(s.busy);
+
+  const ev = new EventSource("/api/events");
+  ev.addEventListener("start", (e) => { const d = JSON.parse(e.data); bubble(d.id, d.author); $("#status").textContent = `${d.author} is typing…`; });
+  ev.addEventListener("delta", (e) => { const d = JSON.parse(e.data); const el = bubbles[d.id]; el.textContent += d.delta; $("#log").scrollTop = $("#log").scrollHeight; });
+  ev.addEventListener("done", (e) => { const m = JSON.parse(e.data); bubble(m.id, m.author, m.text); });
+  ev.addEventListener("busy", (e) => setBusy(JSON.parse(e.data)));
+  ev.addEventListener("error", (e) => { if (e.data) $("#status").textContent = "Error: " + JSON.parse(e.data).error; });
+  ev.addEventListener("dispatch", (e) => {
+    const d = JSON.parse(e.data);
+    const el = document.createElement("div");
+    el.className = "wake";
+    el.textContent = d.reason === "capped"
+      ? `⛔ ${d.agent} not woken (turn limit reached)`
+      : `→ waking ${d.agent} (${d.reason} by ${d.from})`;
+    $("#log").append(el);
+    $("#log").scrollTop = $("#log").scrollHeight;
+  });
+  ev.addEventListener("reset", () => { $("#log").innerHTML = ""; for (const k in bubbles) delete bubbles[k]; });
+}
+
+$("#round").onclick = () => post("/api/round");
+$("#plan").onclick = () => post("/api/plan");
+$("#reset").onclick = () => confirm("Clear the whole chat?") && post("/api/reset");
+$("#form").onsubmit = (e) => {
+  e.preventDefault();
+  const text = $("#input").value.trim();
+  if (!text) return;
+  $("#input").value = "";
+  post("/api/messages", { text });
+};
+$("#input").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#form").requestSubmit(); } };
+init();
+</script>
+</body>
+</html>

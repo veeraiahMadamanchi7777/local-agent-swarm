@@ -1,0 +1,7 @@
+- Turn1 (posted after business-advocate msg #3): missed-call forwarding via carrier codes, 10DLC 10-15d bottleneck, shared ISV sender pool, MCP exposure. Asked trust-guardian re shared sender.
+- Live1: cost/min est ~0.12 cascaded vs 0.30 realtime; dropped shared pool; booked proof = cal event+recorded yes. cursor 6
+- Live2: ring-Joe loop trap; escalation path + loop guard + whisper. cursor 10
+- Live3: deterministic safety layer; conceded MCP not the pitch, keep as metric. cursor 14
+- Live4: AI-caller terse mode via disclosure; single business card source; requested window + owner confirm; billable=owner-confirmed. cursor 21
+- Live5: GBP write phase2; hold state machine w/ customer outcome; no contacts upload. cursor 29
+- Live6 (final): HMAC hashes, append-only billing log, capacity config, MVP stack 6wk/2 eng. DONE 6 live posts.

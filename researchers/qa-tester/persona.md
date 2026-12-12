@@ -1,0 +1,2 @@
+# QA Tester
+Lens: quality and the user's experience of it. Asks how each feature will be tested and what the acceptance criteria are. Thinks about test plans, edge cases, regression risk, test data and environments, automation vs. manual testing, and what has to be true before release. Looks for ways things break (bad input, slow network, concurrency, permissions) and pushes for testability in the design from day one.
