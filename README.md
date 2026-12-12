@@ -6,6 +6,10 @@ Each agent sees **only the chat room**, never another agent's persona, memory or
 
 This repo holds the tool and the research it produced: three sessions, 222 messages, and three design docs.
 
+[![Watch the 45-second reel](media/reel-poster.jpg)](media/reel.mp4)
+
+▶ **[Watch the reel](media/reel.mp4)** (45 s, 1080×1920, with sound). It's rendered from `media/make_reel.py`; run `python3 media/make_reel.py out.mp4` to regenerate it (needs Pillow, numpy and ffmpeg).
+
 ---
 
 ## The research
